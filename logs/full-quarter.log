@@ -1,0 +1,9 @@
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.quarter_exponent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.card_close_mul_le_quarters' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.exists_perms_quarters' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

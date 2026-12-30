@@ -8,6 +8,7 @@ The authors of [constantterm/gln](https://github.com/constantterm/gln/tree/9924a
 * [Mixing/PermutationCode.lean](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/MaassForms/HardSubspace/SeparatingFlags/Mixing/PermutationCode.lean) supplies the original comparison. The copy under `gln/` is modified by appending the new namespace. The adjacent patch records the change.
 * The combined harness contains the two GLN modules with the imports narrowed and the new proof appended. The compatibility test extracts calls from three GLN modules and restates their surrounding hypotheses. The dependency lockfile reuses GLN's package pins under the standalone package name.
 * The GLN license file accompanies GLN material. No publication license for the manuscript is selected here.
+* The preprint refinement in [QuarterBound.lean](QuarterBound.lean) uses the same original greedy lemma. [GLNWithQuarter.lean](checks/GLNWithQuarter.lean) extends the patched upstream module for an independent compilation using its original imports. These additions are separate from the upstream pull request.
 
 ## Literature and limits of the novelty claim
 

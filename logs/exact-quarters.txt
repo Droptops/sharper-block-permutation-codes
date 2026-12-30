@@ -1,0 +1,9 @@
+n=1 m=16 r=0: proved exponent 0, floor(log2(|G|/B)) = 0
+n=1 m=16 r=1: proved exponent 12, floor(log2(|G|/B)) = 16
+n=1 m=16 r=2: proved exponent 24, floor(log2(|G|/B)) = 30
+n=1 m=16 r=3: proved exponent 36, floor(log2(|G|/B)) = 45
+n=2 m=256 r=0: proved exponent 0, floor(log2(|G|/B)) = 0
+n=2 m=256 r=1: proved exponent 704, floor(log2(|G|/B)) = 717
+n=2 m=256 r=2: proved exponent 1408, floor(log2(|G|/B)) = 1430
+n=2 m=256 r=3: proved exponent 2112, floor(log2(|G|/B)) = 2143
+Eight exact inequalities and their upper controls passed.

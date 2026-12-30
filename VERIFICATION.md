@@ -11,9 +11,23 @@
 
 All 13 entries in the input SHA-256 manifest matched. The arXiv source and the source in the reproducibility package were byte-identical. The two input PDFs had different file hashes, with matching extracted text and rendered pages. The [three original hashes](provenance/originals.sha256) refer to those inputs before revision.
 
-The revised paper clarifies the boundary cases, gives more direct references for the two classical ingredients, identifies the three caller files, and links the PR. The Lean patch is unchanged. Its target has the original file as an exact prefix and adds 220 lines. None of those lines introduces a proof placeholder or axiom.
+The [earlier draft](https://github.com/Droptops/sharper-block-permutation-codes/tree/3c9871a5942273eb7b4a68698629ff9d32df9433) documents the submitted GLN patch. Its target has the original file as an exact prefix and adds 220 lines. None of those lines introduces a proof placeholder or axiom. The current paper gives a further bound in a separate proof. The patch is unchanged.
 
-## What passed
+## The preprint refinement
+
+The [standalone proof](QuarterBound.lean) and [extension with the original upstream imports](checks/GLNWithQuarter.lean) prove the ball bound, the existence theorem, and the exact gain over PR #150. Both checks give only `propext`, `Classical.choice`, and `Quot.sound`. See the [standalone log](logs/quarter-lean.log) and [full-import log](logs/full-quarter.log).
+
+The examples recover the size condition of the patch for all $n\ge 2$ and instantiate the new theorem at zero blocks and at one block of size 16 and 256. The [eight exact checks](logs/exact-quarters.txt) compare the new guarantee to the ratio of the group size to the closed ball size. For each ratio they check that the next integer power of two above it is too large for that ratio. Those controls say nothing about the maximum size of an arbitrary code.
+
+After building the prerequisite as shown below, run the following within the same GLN environment.
+
+```sh
+lean -j2 -DautoImplicit=false -Dlinter.all=false "$note/checks/GLNWithQuarter.lean"
+```
+
+The optimized real-valued expression and the factorial-moment argument are paper proofs. The Lean theorem checks the integer power of two using the weight $m/2$ and the upper bound $e^2\le 8$.
+
+## Submitted patch and baseline checks
 
 | Check | Evidence |
 | --- | --- |

@@ -3,7 +3,10 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
 \usepackage[margin=1in]{geometry}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{165071}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\urlstyle{same}
 \hypersetup{pdftitle={Sharper Block-Preserving Permutation Codes: A Lean-Checked Strengthening of the GLN Separation Lemma},pdfauthor={Manny Villegas}}
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{2pt}
@@ -24,15 +27,14 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-The GLN separation lemma gives $2^{nN}$ block-preserving permutations
-at pairwise Hamming distance greater than $N/2$ when $n\ge3$,
-$m=2^{4n}$ and $N=rm$. Counting agreeing subsets within each
-symmetric group gives $2^{(2n-2)N}$ such permutations for every
-$n\ge2$. This lowers the smallest alphabet covered by this sufficient
-condition from $4096$ to $256$. We prove the estimate using factorial
-moments and formalize an exponential-moment proof in Lean 4.
-The contribution is an explicit specialization of classical counting
-and packing methods to the GLN lemma.
+Let $N=rm$, where $r$ blocks each have $m=2^{4n}$ positions.
+A lemma of the GLN Lean project gives $2^{nN}$ block-preserving
+permutations with pairwise Hamming distance greater than $N/2$ for
+$n\ge3$. We count fixed subsets of independent relative permutations
+and apply the GLN authors' greedy packing lemma. Weighting each agreement by $m/2$
+gives at least $2^{(8n-5)N/4}$ codewords for $n\ge1$, covering
+alphabets as small as 16. Lean 4 verifies this integer bound.
+The counting and packing methods are classical.
 \end{abstract}
 
 \section{Setup and comparison}
@@ -51,33 +53,30 @@ functions $I\times A\to A$. Here the count retains the bijectivity
 constraint in each block.
 
 \begin{theorem}\label{thm:main}
-For integers $n\ge2$, $r\ge0$, and $m=2^{4n}$, there is a code
-$C\subseteq\Sym(A)^I$ of cardinality at least $2^{(2n-2)N}$ such
-that $2d(u,v)>N$ for all distinct $u,v\in C$.
-Equivalently, any finite index set of cardinality at most
-$2^{(2n-2)N}$ admits such a family of permutations of $I\times A$
-fixing the block coordinate.
+For integers $n\ge1$ and $r\ge0$, let $m=2^{4n}$. There exists
+$C\subseteq\Sym(A)^I$ with $\card C\ge 2^{(8n-5)N/4}$ and
+$2d(u,v)>N$ for distinct $u,v\in C$.
 \end{theorem}
+In Lean the family may be indexed by any finite type of size at
+most this bound. Strict separation forces the indexing map to be
+injective. Since $4\mid m$, the division $N/4$ is exact. For $r=0$
+the singleton containing the empty permutation suffices.
 
-Strict separation implies injectivity of the indexing map.
-Conversely, choosing an index set of size $2^{(2n-2)N}$ recovers
-the code formulation. For $r=0$ the code is the singleton containing
-the unique permutation of the empty set. For $r>0$ and $n\ge3$,
-the exponent increases by $(n-2)N$. No minimality of the sufficient
-alphabet size is asserted.
+The submitted GLN patch proves $2^{(2n-2)N}$ for $n\ge2$. On that
+range Theorem~\ref{thm:main} adds $3N/4$ to its exponent. At $n=1$
+the new bound is $2^{3N/4}$. This last case does not assert $2^N$.
 
 \begin{center}
-\begin{tabular}{rrrr}
+\begin{tabular}{rrrrr}
 \toprule
-$n$ & $m$ & GLN guarantee & New guarantee \\
+$n$ & $m$ & GLN & PR 150 & Theorem~\ref{thm:main} \\
 \midrule
-2 & $256$ & outside the hypothesis & $2^{2N}$ \\
-3 & $4096$ & $2^{3N}$ & $2^{4N}$ \\
-4 & $65536$ & $2^{4N}$ & $2^{6N}$ \\
+1 & 16 & $-$ & $-$ & $2^{3N/4}$\\
+2 & 256 & $-$ & $2^{2N}$ & $2^{11N/4}$ \\
+3 & 4096 & $2^{3N}$ & $2^{4N}$ & $2^{19N/4}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-
 \newpage
 \section{Counting agreeing subsets}
 For fixed $u\in G$ and uniformly distributed $v\in G$, let
@@ -97,7 +96,8 @@ For $r\ge1$ and every integer $k\ge0$,
 Consequently $\Prb(X\ge k)\le r^k/k!$.
 \end{lemma}
 \begin{proof}
-Each $k$-subset of agreeing positions contributes one to
+Slice each $k$-subset by blocks and write $j_i$ for the size
+of its intersection with block $i$. Each agreeing subset contributes one to
 $\binom Xk$. In block $i$, a prescribed $j_i$-subset is fixed by
 exactly $(m-j_i)!$ permutations out of $m!$. There are
 $\binom m{j_i}$ such subsets. The resulting factor is
@@ -114,29 +114,29 @@ ball of radius $N/2$. Setting $k=N/2$ gives
  \le\left(\frac{6}{m}\right)^{N/2}.
  \tag{1}\label{eq:tail}
 \]
-The second inequality uses $k!\ge(k/3)^k$, a standard consequence
-of $e<3$ and the exponential series; the inequality is also
-available in GLN's \texttt{pow\_le\_factorial} lemma.
-The greedy packing argument chooses a word and removes its
-closed ball of radius $N/2$, repeating until $G$ is covered.
-Every chosen pair then has distance $>N/2$, and
-$\card C\,B\ge\card G$. This gives the real lower bound
-$(m/6)^{N/2}$ on $\card C$. Since $6\le16$,
-\[
- \left(\frac{m}{6}\right)^{N/2}\ge
- \left(\frac{m}{16}\right)^{N/2}
- = 2^{(2n-2)N}.
-\]
-Together with the zero-block case this proves
-Theorem~\ref{thm:main}.
+The second inequality uses $k!\ge(k/3)^k$,
+as in \texttt{Permutations.pow\_le\_factorial} in GLN's
+\href{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/MaassForms/HardSubspace/Permutations/PermutationCode.lean#L35}{greedy packing module}.
+In fact, the $k$th term of the exponential series for $e^k$
+gives $k!\ge(k/e)^k$, so $6$ can be replaced by $2e$.
 
-\paragraph{Relation to classical bounds.}
-For one block the usual Gilbert--Varshamov estimate for permutation
-arrays divides $m!$ by the volume of the radius-$(d-1)$ ball
-\cite[Theorem~1]{tait}. Here $d=N/2+1$. For several blocks the
-distance is a sum of block distances, so the removed ball is defined
-by a single constraint on that sum. Requiring distance greater than
-$m/2$ separately in every block would impose a different condition.
+Choose a word and remove its closed ball of radius $N/2$,
+repeating until $G$ is covered. Each pair chosen has distance
+$>N/2$. All balls have equal size by translation, so
+$\card C\,B\ge\card G$. Thus for positive even $m$ we have
+\[
+ \card C \ \ge\ \frac{(N/2)!}{r^{N/2}}
+ \ \ge\ \left(\frac{m}{2e}\right)^{N/2}
+ \ \ge\ \left(\frac{m}{6}\right)^{N/2}.
+\]
+The last estimate implies the submitted bound when $m=2^{4n}$
+and $n\ge2$, since $(m/16)^{N/2}=2^{(2n-2)N}$.
+
+\paragraph{Classical context.}
+For one block this uses the Gilbert--Varshamov bound for permutation
+arrays as recorded in \cite[Theorem~1, equation~(2)]{tait}, with minimum
+distance $N/2+1$. For several blocks the constraint is on the sum
+of the distances. The removed neighborhoods can overlap.
 
 \newpage
 \section{An exponential-moment proof in Lean}
@@ -163,75 +163,80 @@ $A\setminus S$. The normalized sum is therefore at most
 Taking the product over all $r$ blocks proves the claim.
 \end{proof}
 
-Set $q=2^{2n-1}$, so $m=4q^2$ and $q\ge1$.
-On $X\ge N/2$, $q^{2X}\ge q^N$. By Lemma~\ref{lem:mgf},
-with $t=q^2-1$,
+\paragraph{Choice of weight.}
+For an integer minimum distance $1\le d_0\le N$,
+put $k=N-d_0+1$. For any $s\ge1$, the closed ball of radius
+$d_0-1$ occupies at most $\exp(r(s-1))/s^k$ of $G$ by
+Lemma~\ref{lem:mgf}. When $r>0$ the logarithm of this bound
+is minimized on $[1,\infty)$ at $s=\max(1,k/r)$, by differentiation.
+For even $m\ge2$ and $d_0=N/2+1$, this gives $s=m/2$ and
 \[
- \frac{B}{\card G}\,q^N\le \E(q^{2X})
- \le \exp(r(q^2-1))\le 2^N.
+  \card C\ge e^r\left(\frac{m}{2e}\right)^{N/2}.
 \]
-Indeed $e^{q^2-1}\le e^{q^2}\le4^{q^2}\le2^m$.
-Using $q^N=2^{(2n-2)N}2^N$ and canceling $2^N$ gives
-$B\,2^{(2n-2)N}\le\card G$.
-The finite greedy packing lemma already in GLN now proves
-Theorem~\ref{thm:main} directly. This is the route implemented in
-the accompanying Lean file.
+This optimizes the displayed moment estimate, without making any
+claim of optimality for the code.
 
-\paragraph{Fixed-point generating functions.}
-The one-block generating function used here is classical.
-The fixed-point identity of Boston et al.\ \cite{boston}, in the
-form given by Cameron \cite[Corollary~6.3]{cameron}, expresses
-$\E(1+t)^X$ as the exponential generating function for orbits
-on ordered tuples of distinct points. In $\Sym(A)$ there is one
-orbit for each tuple length from $0$ to $m$. Thus for our product
-action, independence gives the exact polynomial
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $m=4a$, so $s=2a=2^{4n-1}$ and $N=4ra$. On the removed
+ball, $s^X\ge s^{N/2}$. Since $e^2<8$, the moment bound gives
 \[
-  \E(1+t)^X=\left(\sum_{j=0}^{m}\frac{t^j}{j!}\right)^r .
+  \frac{B}{\card G}\,s^{N/2}
+  \le \exp(r(2a-1))\le(e^2)^{ra}\le 2^{3ra}.
 \]
-Taking coefficients recovers Lemma~\ref{lem:moment}. In Lean the
-restriction map only needs to be injective, so the formal proof uses
-an upper bound throughout. The exponent in Theorem~\ref{thm:main}
-is chosen to give an integer power of two for GLN. The real lower
-bound in Section~2 is stronger when $r>0$.
+Hence the greedy lower bound is at least
+$2^{(4n-1)2ra-3ra}=2^{(8n-5)N/4}$. The zero-block case was
+settled in Section~1.
+\end{proof}
+
+\paragraph{Prior work.}
+The fixed-point identity of Boston et al.\ \cite{boston}, as presented
+by Cameron \cite[Corollary~6.3]{cameron}, expresses the shifted generating
+function as the exponential generating function for orbits on ordered
+tuples of distinct points. The symmetric group has one such orbit for
+each length from $0$ through $m$. Independence therefore gives
+$\E(1+t)^X=(\sum_{j=0}^m t^j/j!)^r$.
+The coefficient of $t^k$ recovers Lemma~\ref{lem:moment}.
+The contribution here is the explicit GLN specialization and its
+formal proof.
 
 \newpage
 \section{Formalization, reproducibility, and scope}
-The \href{https://github.com/Droptops/sharper-block-permutation-codes}{companion repository}
-contains the source, experiments, and verification logs.
-The \href{https://github.com/constantterm/gln/pull/150}{GLN contribution (pull request 150)}
-adds \texttt{card\_close\_mul\_le} and
-\texttt{exists\_perms\_sharp} under the \texttt{Mixing.BlockPermutationCode}
-namespace. The former bounds the closed ball. The latter formalizes
-the indexed version of Theorem~\ref{thm:main} via Lemma~\ref{lem:mgf}.
-The factorial-moment proof in Section~2 is a separate paper proof.
+Proofs and experiments are at
+\url{https://github.com/Droptops/sharper-block-permutation-codes}.
+The earlier draft (revision \texttt{3c9871a}) matches
+\url{https://github.com/constantterm/gln/pull/150}
+(revision \texttt{a933cfe}). That patch gives $2^{(2n-2)N}$ for
+$n\ge2$ and leaves \texttt{exists\_perms} and its three callers
+unchanged. Theorem~\ref{thm:main} is a further refinement.
 
-The extended module compiled using its original imports with Lean
-4.34.1 and Mathlib
+The file \texttt{QuarterBound.lean} formalizes the specialization
+in Section~3. It proves the ball estimate
+\texttt{card\_close\_mul\_le\_quarters} and the indexed statement
+\texttt{exists\_perms\_quarters}. The identity
+\texttt{quarter\_exponent} compares the exponents for $n\ge2$.
+An extension of the GLN module, \texttt{GLNWithQuarter.lean},
+compiled with the original imports using Lean 4.34.1 and Mathlib
 \href{https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612}{\texttt{d13f23b723b8}}.
-The axiom reports for both new theorems list only
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
-The standalone file reproduces the GLN authors' greedy lemma with
-attribution. The patch calls it directly and leaves the original
-\texttt{exists\_perms} intact. Its applications in the Ramanujan,
-AllRanks and SteinbergForms directories retain their own hypotheses.
+All three axiom reports list only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. Section~2
+and the optimization over $s$ are paper arguments.
 
-Finite checks enumerate 29,924 arrangements in ten small configurations
-and verify the fixed-point distribution, factorial moments, tail
-bounds and generating function at four arguments. Independently,
-inclusion--exclusion and convolution give exact ball counts at
-$m=256$ for $r=0,1,2,3$. These calculations supplement the proof.
+The original checks enumerate 29,924 arrangements across ten
+small cases. Separate inclusion--exclusion and convolution checks
+verify the new bound at $m=16,256$ for $r=0,1,2,3$. For $m=256$
+and $r=1$, the two formal exponents are $512$ and $704$.
+The exact count gives $\lfloor\log_2(\card G/B)\rfloor=717$.
 
-The motivating question in the author's earlier randomized search
-work \cite{five} was how many queries are needed to locate five
-certifying cells of a relabelled ring table. The use of independent
-uniform permutations in that search motivated the present counting
-argument. The proof here is independent of the search result.
+The author's earlier work on randomized search \cite{five}
+motivated the use of independent permutations. The proof requires
+no ring-table result.
 
 \paragraph{AI assistance.}
-OpenAI ChatGPT and Codex assisted with the mathematical derivation,
-Lean formalization, testing, literature review and writing. Gemini
-Neon reviewed public GLN call sites and DeepSeek reviewed the
-verification plan and proof. No AI system is an author.
+OpenAI ChatGPT and Codex assisted with derivation, formalization,
+verification, literature review and writing. Gemini Neon suggested
+the revised choice of weight and assisted with checking the argument
+and GLN call sites. DeepSeek assisted with proof and test review.
+These automated checks do not constitute peer review.
 
 \small
 \begin{thebibliography}{9}
@@ -250,14 +255,15 @@ arXiv:1311.4925 (2013).
 D. T. Ose and D. A. Jackson.
 \href{https://doi.org/10.1080/00927879308824728}{The proportion of fixed-point-free elements of a transitive permutation group}.
 \emph{Communications in Algebra} 21 (1993), 3259--3275.
+doi:10.1080/00927879308824728.
 
 \bibitem{cameron} P. J. Cameron.
 \href{https://maths.qmul.ac.uk/~pjc/csgnotes/cmpgpoly.pdf}{\emph{Polynomial Aspects of Codes, Matroids and Permutation Groups}},
-Chapter~6, Section~6.4.
+Queen Mary, University of London, Section~6.4, p.~52.
 
 \bibitem{five} M. Villegas.
 \emph{Finding five certifying cells in relabelled ring tables}.
 Research preprint, version 2, 15 December 2026.
-\href{https://github.com/Droptops/five-cell-theorem/releases/tag/search-v2}{Source and release}.
+\url{https://github.com/Droptops/five-cell-theorem/releases/tag/search-v2}.
 \end{thebibliography}
 \end{document}

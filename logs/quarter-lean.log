@@ -1,0 +1,3 @@
+'BlockPermutationCode.quarter_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlockPermutationCode.card_close_mul_le_quarters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlockPermutationCode.exists_perms_quarters' depends on axioms: [propext, Classical.choice, Quot.sound]
