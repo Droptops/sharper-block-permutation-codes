@@ -1,0 +1,2 @@
+GaussianModel/Foundations/Laurent/OperatorsAndLabels/Independence.lean:82:40: warning: @Apart does not have a doc string
+GaussianModel/Foundations/Laurent/OperatorsAndLabels/OperatorField.lean:140:42: warning: OpHom does not have a doc string

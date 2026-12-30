@@ -71,9 +71,38 @@ cp "$note/checks/Compatibility.lean" "$out/Compatibility.lean"
 
 For the baseline, check out the GLN base in a separate fresh checkout and run the first two module builds there. To verify the patch independently, run `git apply --check` and `git apply` on `gln/gln-permutation-code.patch` at that base and compare the resulting file to the included `gln/PermutationCode.lean` with LF line endings.
 
-## Downstream scope
+## Downstream compilation
 
-The original expressions compile in isolation. Complete builds of the three consumer files are a distinct, more expensive check. Their combined import closure includes 1,194 GLN modules. The initial verification record covers the isolated uses. It makes no claim of a full downstream or full-project build.
+All three unchanged GLN files that call `exists_perms` compiled against the patch at `a933cfeaf`. Their dependency sets overlap. Together they required **1,194 distinct GLN modules**, including the patched module. This check covers those dependencies and callers only. It excludes unrelated targets and the preprint-only extension.
+
+| GLN module | GLN modules including dependencies and self | Caller |
+| --- | ---: | --- |
+| `GaussianModel.Ramanujan.HardFields.Flags` | 1,133 | `Witnesses.exists_isHard` |
+| `GaussianModel.AllRanks.Code.Hard` | 1,174 | `isHard_of_separating` |
+| `GaussianModel.SteinbergForms.Descent.Transport.HardFlags.SeparatingFlags` | 1,164 | `frequently_wide` |
+
+The [build log](logs/downstream.tsv) lists one row per module in dependency order. All exits were zero. We checked the LF-normalized sources against the contribution commit, checked the nine dependency revisions, and rechecked the hashes of the compiled outputs at the end. The output hashes identify this build and can vary across environments. The two [documentation warnings](logs/downstream-warnings.txt) come from unchanged upstream files.
+
+The [combined import check](checks/DownstreamImports.lean) loaded all three modules together. The [six axiom reports](logs/imports.log) cover the old theorem, the two declarations added by the patch, and the three existing callers. Each reports only `propext`, `Classical.choice`, and `Quot.sound`.
+
+For the local run, each source was passed to Lean with the options in the `build` function above, using `-j3` for the remaining modules. The following reproduces the check serially in the same shell and GLN checkout. Allow several hours for a cold build. The first three modules have already been built above.
+
+```sh
+tail -n +2 "$note/logs/downstream.tsv" | cut -f1 | tr . / | while read -r path
+do
+    case "$path" in
+        GaussianModel/MaassForms/HardSubspace/Permutations/PermutationCode|\
+        GaussianModel/MaassForms/HardSubspace/SeparatingFlags/Mixing/PermutationCode|\
+        GaussianModel/MaassForms/HardSubspace/Letters) continue ;;
+    esac
+    mkdir -p "$out/$(dirname "$path")"
+    lean -j3 -DautoImplicit=false -Dlinter.all=false -o "$out/$path.olean" "$path.lean"
+done
+cp "$note/checks/DownstreamImports.lean" "$out/DownstreamImports.lean"
+(cd "$out" && lean -j3 -DautoImplicit=false -Dlinter.all=false DownstreamImports.lean)
+```
+
+Alternatively, Lake can target the three consumer modules directly.
 
 ```sh
 lake build +GaussianModel.Ramanujan.HardFields.Flags \

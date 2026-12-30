@@ -1,0 +1,10 @@
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.exists_perms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.card_close_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.exists_perms_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RamanujanBound.HardFields.Witnesses.exists_isHard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grand.Code.isHard_of_separating' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinbergForms.Descent.Transport.frequently_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
