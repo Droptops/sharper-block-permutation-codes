@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharper Block-Preserving Permutation Codes: A Lean-Checked Strengthening of the GLN Separation Lemma},pdfauthor={Manny Villegas}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{Sharper Block-Preserving Permutation Codes:\protect\\
+\large A Lean-Checked Strengthening of the GLN Separation Lemma}
+\author{Manny Villegas}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The GLN separation lemma gives $2^{nN}$ block-preserving permutations
+at pairwise Hamming distance greater than $N/2$ when $n\ge3$,
+$m=2^{4n}$ and $N=rm$. Counting agreeing subsets within each
+symmetric group gives $2^{(2n-2)N}$ such permutations for every
+$n\ge2$. This lowers the smallest alphabet covered by this sufficient
+condition from $4096$ to $256$. We prove the estimate using factorial
+moments and formalize an exponential-moment proof in Lean 4.
+The contribution is an explicit specialization of classical counting
+and packing methods to the GLN lemma.
+\end{abstract}
+
+\section{Setup and comparison}
+Let $A$ be a finite alphabet of positive cardinality $m$ and let $I$ be a
+set of $r$ blocks. Put $N=rm$ and $G=\Sym(A)^I$, acting on
+$I\times A$ by $(i,x)\mapsto(i,g_i(x))$. The Hamming distance is
+\[
+ d(u,v)=\card{\{(i,x)\in I\times A:u_i(x)\ne v_i(x)\}}.
+\]
+For $m=2^{4n}$, the theorem \texttt{exists\_perms} in GLN's
+\texttt{Mixing/PermutationCode.lean} \cite{gln}
+guarantees $\card{C}\ge2^{nN}$ for $n\ge3$, with
+$d(u,v)>N/2$ for distinct $u,v\in C$.
+The existing proof estimates a ball in the larger space of all
+functions $I\times A\to A$. Here the count retains the bijectivity
+constraint in each block.
+
+\begin{theorem}\label{thm:main}
+For integers $n\ge2$, $r\ge0$, and $m=2^{4n}$, there is a code
+$C\subseteq\Sym(A)^I$ of cardinality at least $2^{(2n-2)N}$ such
+that $2d(u,v)>N$ for all distinct $u,v\in C$.
+Equivalently, any finite index set of cardinality at most
+$2^{(2n-2)N}$ admits such a family of permutations of $I\times A$
+fixing the block coordinate.
+\end{theorem}
+
+Strict separation implies injectivity of the indexing map.
+Conversely, choosing an index set of size $2^{(2n-2)N}$ recovers
+the code formulation. For $r=0$ the code is the singleton containing
+the unique permutation of the empty set. For $r>0$ and $n\ge3$,
+the exponent increases by $(n-2)N$. No minimality of the sufficient
+alphabet size is asserted.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$n$ & $m$ & GLN guarantee & New guarantee \\
+\midrule
+2 & $256$ & outside the hypothesis & $2^{2N}$ \\
+3 & $4096$ & $2^{3N}$ & $2^{4N}$ \\
+4 & $65536$ & $2^{4N}$ & $2^{6N}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\section{Counting agreeing subsets}
+For fixed $u\in G$ and uniformly distributed $v\in G$, let
+$X=\card{\{(i,x):u_i(x)=v_i(x)\}}=N-d(u,v)$.
+By composing $v_i$ on the left by $u_i^{-1}$, the distribution is
+that of the total fixed point count across $r$ independent uniform
+permutations.
+
+\begin{lemma}\label{lem:moment}
+For $r\ge1$ and every integer $k\ge0$,
+\[
+ \E\binom{X}{k}
+ = \sum_{\substack{j_1+\cdots+j_r=k\\0\le j_i\le m}}
+    \prod_{i=1}^r\frac{1}{j_i!}
+ \le \frac{r^k}{k!}.
+\]
+Consequently $\Prb(X\ge k)\le r^k/k!$.
+\end{lemma}
+\begin{proof}
+Each $k$-subset of agreeing positions contributes one to
+$\binom Xk$. In block $i$, a prescribed $j_i$-subset is fixed by
+exactly $(m-j_i)!$ permutations out of $m!$. There are
+$\binom m{j_i}$ such subsets. The resulting factor is
+$\binom m{j_i}(m-j_i)!/m!=1/j_i!$. Independence across blocks gives
+the equality. Dropping the upper bounds $j_i\le m$ and applying
+the multinomial theorem gives the inequality.
+Since $\binom Xk\ge1$ whenever $X\ge k$, the last assertion follows.
+\end{proof}
+
+For $r\ge1$ and positive even $m$, let $B$ be the size of a closed
+ball of radius $N/2$. Setting $k=N/2$ gives
+\[
+ \frac{B}{\card G}\le \frac{r^{N/2}}{(N/2)!}
+ \le\left(\frac{6}{m}\right)^{N/2}.
+ \tag{1}\label{eq:tail}
+\]
+The second inequality uses $k!\ge(k/3)^k$, a standard consequence
+of $e<3$ and the exponential series; the inequality is also
+available in GLN's \texttt{pow\_le\_factorial} lemma.
+The greedy packing argument chooses a word and removes its
+closed ball of radius $N/2$, repeating until $G$ is covered.
+Every chosen pair then has distance $>N/2$, and
+$\card C\,B\ge\card G$. This gives the real lower bound
+$(m/6)^{N/2}$ on $\card C$. Since $6\le16$,
+\[
+ \left(\frac{m}{6}\right)^{N/2}\ge
+ \left(\frac{m}{16}\right)^{N/2}
+ = 2^{(2n-2)N}.
+\]
+Together with the zero-block case this proves
+Theorem~\ref{thm:main}.
+
+\paragraph{Relation to classical bounds.}
+For one block the usual Gilbert--Varshamov estimate for permutation
+arrays divides $m!$ by the volume of the radius-$(d-1)$ ball
+\cite[Theorem~1]{tait}. Here $d=N/2+1$. For several blocks the
+distance is a sum of block distances, so the removed ball is defined
+by a single constraint on that sum. Requiring distance greater than
+$m/2$ separately in every block would impose a different condition.
+
+\newpage
+\section{An exponential-moment proof in Lean}
+The checked implementation avoids a separate formalization of the
+multinomial expansion by using the following equally elementary bound.
+
+\begin{lemma}\label{lem:mgf}
+For $t\ge0$ and $X$ as above,
+\[
+     \E(1+t)^X\le \exp(rt).
+\]
+\end{lemma}
+\begin{proof}
+For one permutation $p$, expand
+$(1+t)^{\card{\mathrm{Fix}(p)}}$ as the sum of $t^{\card S}$
+over $S\subseteq\mathrm{Fix}(p)$. Interchange the two finite sums.
+For a fixed subset $S$, restricting $p$ to the complement
+injects the permutations fixing $S$ into the permutations on
+$A\setminus S$. The normalized sum is therefore at most
+\[
+ \sum_{j=0}^m \binom mj \frac{(m-j)!}{m!}t^j
+ =\sum_{j=0}^m\frac{t^j}{j!}\le e^t.
+\]
+Taking the product over all $r$ blocks proves the claim.
+\end{proof}
+
+Set $q=2^{2n-1}$, so $m=4q^2$ and $q\ge1$.
+On $X\ge N/2$, $q^{2X}\ge q^N$. By Lemma~\ref{lem:mgf},
+with $t=q^2-1$,
+\[
+ \frac{B}{\card G}\,q^N\le \E(q^{2X})
+ \le \exp(r(q^2-1))\le 2^N.
+\]
+Indeed $e^{q^2-1}\le e^{q^2}\le4^{q^2}\le2^m$.
+Using $q^N=2^{(2n-2)N}2^N$ and canceling $2^N$ gives
+$B\,2^{(2n-2)N}\le\card G$.
+The finite greedy packing lemma already in GLN now proves
+Theorem~\ref{thm:main} directly. This is the route implemented in
+the accompanying Lean file.
+
+\paragraph{Fixed-point generating functions.}
+The one-block generating function used here is classical.
+The fixed-point identity of Boston et al.\ \cite{boston}, in the
+form given by Cameron \cite[Corollary~6.3]{cameron}, expresses
+$\E(1+t)^X$ as the exponential generating function for orbits
+on ordered tuples of distinct points. In $\Sym(A)$ there is one
+orbit for each tuple length from $0$ to $m$. Thus for our product
+action, independence gives the exact polynomial
+\[
+  \E(1+t)^X=\left(\sum_{j=0}^{m}\frac{t^j}{j!}\right)^r .
+\]
+Taking coefficients recovers Lemma~\ref{lem:moment}. In Lean the
+restriction map only needs to be injective, so the formal proof uses
+an upper bound throughout. The exponent in Theorem~\ref{thm:main}
+is chosen to give an integer power of two for GLN. The real lower
+bound in Section~2 is stronger when $r>0$.
+
+\newpage
+\section{Formalization, reproducibility, and scope}
+The \href{https://github.com/Droptops/sharper-block-permutation-codes}{companion repository}
+contains the source, experiments, and verification logs.
+The \href{https://github.com/constantterm/gln/pull/150}{GLN contribution (pull request 150)}
+adds \texttt{card\_close\_mul\_le} and
+\texttt{exists\_perms\_sharp} under the \texttt{Mixing.BlockPermutationCode}
+namespace. The former bounds the closed ball. The latter formalizes
+the indexed version of Theorem~\ref{thm:main} via Lemma~\ref{lem:mgf}.
+The factorial-moment proof in Section~2 is a separate paper proof.
+
+The extended module compiled using its original imports with Lean
+4.34.1 and Mathlib
+\href{https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612}{\texttt{d13f23b723b8}}.
+The axiom reports for both new theorems list only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The standalone file reproduces the GLN authors' greedy lemma with
+attribution. The patch calls it directly and leaves the original
+\texttt{exists\_perms} intact. Its applications in the Ramanujan,
+AllRanks and SteinbergForms directories retain their own hypotheses.
+
+Finite checks enumerate 29,924 arrangements in ten small configurations
+and verify the fixed-point distribution, factorial moments, tail
+bounds and generating function at four arguments. Independently,
+inclusion--exclusion and convolution give exact ball counts at
+$m=256$ for $r=0,1,2,3$. These calculations supplement the proof.
+
+The motivating question in the author's earlier randomized search
+work \cite{five} was how many queries are needed to locate five
+certifying cells of a relabelled ring table. The use of independent
+uniform permutations in that search motivated the present counting
+argument. The proof here is independent of the search result.
+
+\paragraph{AI assistance.}
+OpenAI ChatGPT and Codex assisted with the mathematical derivation,
+Lean formalization, testing, literature review and writing. Gemini
+Neon reviewed public GLN call sites and DeepSeek reviewed the
+verification plan and proof. No AI system is an author.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{gln} constantterm (anonymous).
+\emph{gln}. Lean repository, commit
+\href{https://github.com/constantterm/gln/tree/9924a353b78b2920c20fdf585ae0e302d6206451}{\texttt{9924a353b78b}},
+29 December 2026. In particular,
+\href{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/MaassForms/HardSubspace/SeparatingFlags/Mixing/PermutationCode.lean}{\texttt{Mixing/PermutationCode.lean}}.
+
+\bibitem{tait} M. Tait, A. Vardy and J. Verstra\"ete.
+\href{https://arxiv.org/abs/1311.4925}{Asymptotic improvement of the Gilbert--Varshamov bound on the size of permutation codes}.
+arXiv:1311.4925 (2013).
+
+\bibitem{boston} N. Boston, W. Dabrowski, T. Foguel, P. J. Gies, J. Leavitt,
+D. T. Ose and D. A. Jackson.
+\href{https://doi.org/10.1080/00927879308824728}{The proportion of fixed-point-free elements of a transitive permutation group}.
+\emph{Communications in Algebra} 21 (1993), 3259--3275.
+
+\bibitem{cameron} P. J. Cameron.
+\href{https://maths.qmul.ac.uk/~pjc/csgnotes/cmpgpoly.pdf}{\emph{Polynomial Aspects of Codes, Matroids and Permutation Groups}},
+Chapter~6, Section~6.4.
+
+\bibitem{five} M. Villegas.
+\emph{Finding five certifying cells in relabelled ring tables}.
+Research preprint, version 2, 15 December 2026.
+\href{https://github.com/Droptops/five-cell-theorem/releases/tag/search-v2}{Source and release}.
+\end{thebibliography}
+\end{document}

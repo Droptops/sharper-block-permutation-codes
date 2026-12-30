@@ -1,0 +1,9 @@
+checks/GLNIntegratedCheck.lean:109:0: warning: automatically included section variable(s) unused in theorem `Maass.HardSubspace₂.SeparatingFlags₂.Mixing.expect_update`:
+  [DecidableEq Λ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Λ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.exists_perms_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

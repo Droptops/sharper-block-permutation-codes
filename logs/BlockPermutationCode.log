@@ -1,0 +1,2 @@
+'BlockPermutationCode.card_close_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlockPermutationCode.exists_perms_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]

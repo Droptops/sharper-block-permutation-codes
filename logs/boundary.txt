@@ -1,0 +1,8 @@
+Rejected a pair at exactly half distance.
+Accepted a pair at distance 3 of 4.
+Ordered pairs checked across all centers: 348102
+m=256 r=0 N=0: ball * 2^0 <= (m!)^r; floor(log2(group size / ball)) = 0
+m=256 r=1 N=256: ball * 2^512 <= (m!)^r; floor(log2(group size / ball)) = 717
+m=256 r=2 N=512: ball * 2^1024 <= (m!)^r; floor(log2(group size / ball)) = 1430
+m=256 r=3 N=768: ball * 2^1536 <= (m!)^r; floor(log2(group size / ball)) = 2143
+Exact factorial inequalities passed for n=2,3,4 and r=1,2,5.

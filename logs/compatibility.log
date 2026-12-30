@@ -1,0 +1,22 @@
+Maass.HardSubspace₂.Permutations.exists_greedy.{u_1, u_3} {α : Type u_1} {V : Type u_3} [Fintype α] [Fintype V]
+  [Nonempty V] (r : V → V → Prop) [DecidableRel r] (symm : ∀ (v w : V), r v w → r w v) {d : ℝ} (p : 0 < d)
+  (h : ∀ (v : V), ↑(#{w | r v w}) ≤ d) (l : ↑(Fintype.card α) * d ≤ ↑(Fintype.card V)) :
+  ∃ f, Pairwise fun a b => ¬r (f a) (f b)
+Maass.HardSubspace₂.SeparatingFlags₂.Mixing.exists_perms {α Λ : Type} [Fintype α] [Fintype Λ] [DecidableEq Λ] {r n : ℕ}
+  (l : 3 ≤ n) (e : Fintype.card Λ = 2 ^ (4 * n)) (h : Fintype.card α ≤ 2 ^ (n * Fintype.card (Fin r × Λ))) :
+  ∃ π,
+    (∀ (a : α) (i : Fin r × Λ), ((π a) i).1 = i.1) ∧
+      Pairwise fun a b => Fintype.card (Fin r × Λ) < 2 * hammingDist (fun x => (π a) x) fun x => (π b) x
+Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.exists_perms_sharp.{u_1, u_2} {Λ : Type u_1}
+  [Fintype Λ] [DecidableEq Λ] {α : Type u_2} [Fintype α] {r n : ℕ} (hn : 2 ≤ n) (hm : Fintype.card Λ = 2 ^ (4 * n))
+  (h : Fintype.card α ≤ 2 ^ ((2 * n - 2) * Fintype.card (Fin r × Λ))) :
+  ∃ π,
+    (∀ (a : α) (i : Fin r × Λ), ((π a) i).1 = i.1) ∧
+      Pairwise fun a b => Fintype.card (Fin r × Λ) < 2 * hammingDist (fun x => (π a) x) fun x => (π b) x
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.exists_perms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.card_close_mul_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Maass.HardSubspace₂.SeparatingFlags₂.Mixing.BlockPermutationCode.exists_perms_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,19 @@
+Local build summary, 2026-12-29
+Lean 4.34.1 x86_64-w64-windows-gnu, compiler 5045d0056413266e57c625dcd7c365b10e377c52
+GLN base 9924a353b78b2920c20fdf585ae0e302d6206451
+GLN patch commit a933cfeafcd351542bb23d43627105f50fbab913
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+LEAN_PATH contained the build output and each package's .lake/build/lib/lean.
+The first PowerShell invocation split a -D argument. Lean exited before compilation.
+Quoting each -D option individually resolved the invocation error.
+Command template: lean -j4 -DautoImplicit=false -Dlinter.all=false -o <out>/<module>.olean <module>.lean
+
+GaussianModel.MaassForms.HardSubspace.Permutations.PermutationCode   exit 0   26.22 s
+GaussianModel.MaassForms.HardSubspace.SeparatingFlags.Mixing.PermutationCode (base)   exit 0   21.47 s
+GaussianModel.MaassForms.HardSubspace.SeparatingFlags.Mixing.PermutationCode (patch)  exit 0   22.33 s
+GaussianModel.MaassForms.HardSubspace.Letters   exit 0
+Compatibility.lean (-j3, same Lean options)   exit 0
+InvalidIndex.lean (negative control)   exit 1 as expected
+
+Patched module SHA-256 (LF) 02b3cd6fb4eb38d0e15befbfb2d58afe3ebfe432230586e0f0e8bf67b4b4cc3a
+These single-run durations document the checks only. No performance comparison was made.

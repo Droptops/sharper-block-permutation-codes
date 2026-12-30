@@ -1,0 +1,11 @@
+m=2, r=1, arrangements=2: distribution, every factorial moment, tail and MGF verified
+m=3, r=1, arrangements=6: distribution, every factorial moment, tail and MGF verified
+m=4, r=1, arrangements=24: distribution, every factorial moment, tail and MGF verified
+m=5, r=1, arrangements=120: distribution, every factorial moment, tail and MGF verified
+m=6, r=1, arrangements=720: distribution, every factorial moment, tail and MGF verified
+m=3, r=2, arrangements=36: distribution, every factorial moment, tail and MGF verified
+m=3, r=3, arrangements=216: distribution, every factorial moment, tail and MGF verified
+m=4, r=2, arrangements=576: distribution, every factorial moment, tail and MGF verified
+m=4, r=3, arrangements=13,824: distribution, every factorial moment, tail and MGF verified
+m=5, r=2, arrangements=14,400: distribution, every factorial moment, tail and MGF verified
+All 10 configurations passed; 29,924 arrangements.
